@@ -9,7 +9,7 @@ CopyService::CopyService()
 {
 }
 
-CopyService::CopyService(unsigned bf_size)
+CopyService::CopyService(size_t bf_size)
     : buffer_size(bf_size), buffer(std::make_unique<char[]>(bf_size)), chars_to_write(0), ready(false)
 {
 }

@@ -8,7 +8,7 @@ class CopyService
 {
 public:
     CopyService();
-    explicit CopyService(unsigned bf_size);
+    explicit CopyService(size_t bf_size);
     CopyService(const CopyService&) = delete;
     CopyService(CopyService&&) = delete;
 
@@ -18,7 +18,7 @@ public:
     void copy(const std::string& source, const std::string& destination);
 
 private:
-    unsigned buffer_size;
+    size_t buffer_size;
     std::unique_ptr<char[]> buffer;
     std::streamsize chars_to_write;
 
