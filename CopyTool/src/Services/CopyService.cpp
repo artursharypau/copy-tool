@@ -1,8 +1,8 @@
-﻿#include <fstream>
+﻿#include "CopyService.h"
+
+#include <fstream>
 #include <iostream>
 #include <thread>
-
-#include "CopyService.h"
 
 CopyService::CopyService()
     : buffer_size(4096), buffer(std::make_unique<char[]>(4096)), chars_to_write(0), ready(false)
@@ -33,7 +33,8 @@ void CopyService::read(const std::string& source)
     while (true)
     {
         std::unique_lock<std::mutex> lock(mtx);
-        cv.wait(lock, [this] { return !ready; });
+        cv.wait(lock, [this]
+                { return !ready; });
 
         file.read(buffer.get(), buffer_size);
         chars_to_write = file.gcount();
@@ -55,7 +56,8 @@ void CopyService::write(const std::string& destination)
     while (true)
     {
         std::unique_lock<std::mutex> lock(mtx);
-        cv.wait(lock, [this] { return ready; });
+        cv.wait(lock, [this]
+                { return ready; });
 
         file.write(buffer.get(), chars_to_write);
 
@@ -80,7 +82,10 @@ bool CopyService::rewrite(const std::string& destination)
     }
     else
     {
-        std::cout << "there is already data in the file: " << destination << ", do you want to rewrite it? [Y/N]" << '\n' << "> ";
+        std::cout << "there is already data in the file: "
+                  << destination << ", do you want to rewrite it? [Y/N]"
+                  << '\n'
+                  << "> ";
 
         char ch;
         std::cin >> ch;
@@ -97,7 +102,8 @@ bool CopyService::rewrite(const std::string& destination)
             break;
 
         default:
-            std::cout << '\n' << "invalid character, the data won't be rewritten";
+            std::cout << '\n'
+                      << "invalid character, the data won't be rewritten";
             result = false;
             break;
         }

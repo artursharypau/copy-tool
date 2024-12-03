@@ -1,6 +1,7 @@
 #include <iostream>
 
-#include "CopyService.h"
+#include "Services/CmdArgsParser.h"
+#include "Services/CopyService.h"
 
 int main(int argc, char* argv[])
 {
@@ -11,8 +12,9 @@ int main(int argc, char* argv[])
         return 1;
     }
 
+    CmdArgsParser parser(argc, argv);
     CopyService copy_service;
-    copy_service.copy(argv[1], argv[2]);
+    copy_service.copy(parser.get_source(), parser.get_destination());
 
     return 0;
 }
