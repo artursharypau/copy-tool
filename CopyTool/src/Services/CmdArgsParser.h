@@ -1,3 +1,4 @@
+#include <array>
 #include <string>
 
 class CmdArgsParser
@@ -10,12 +11,30 @@ public:
 
 private:
     constexpr static const char delimiter = '=';
-    constexpr static const char* source_tokens[] = {"source=", "src=", "s="};
-    constexpr static const char* destination_tokens[] = {"destination=", "dest=", "d="};
 
-    std::string src;
-    std::string dest;
+    const std::array<std::string, 3> source_tokens = {"source=", "src=", "s="};
+    const std::array<std::string, 3> destination_tokens = {"destination=", "dest=", "d="};
 
-    void parse(const std::string_view& arg);
-    void map(const std::string_view& arg, std::string& target, const std::string_view& token);
+    std::string source;
+    std::string destination;
+
+    template <std::size_t Size>
+    std::string get(const std::string_view arg, const std::array<std::string, Size> tokens) const
+    {
+        std::string output;
+
+        for (size_t i = 0; i < tokens.size(); i++)
+        {
+            if (arg.find(tokens[i]) != std::string::npos)
+            {
+                const std::size_t delimiter_pos = arg.find('=');
+
+                output = arg.substr(delimiter_pos + 1);
+
+                break;
+            }
+        }
+
+        return output;
+    }
 };
