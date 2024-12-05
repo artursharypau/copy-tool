@@ -1,22 +1,19 @@
 ﻿#include "CopyService.h"
 
+#include <array>
+#include <cstddef>
 #include <fstream>
 #include <iostream>
 #include <thread>
 
-CopyService::CopyService()
-    : buffer_size(4096), buffer(std::make_unique<char[]>(4096)), chars_to_write(0), ready(false)
-{
-}
-
-CopyService::CopyService(size_t bf_size)
-    : buffer_size(bf_size), buffer(std::make_unique<char[]>(bf_size)), chars_to_write(0), ready(false)
+CopyService::CopyService(size_t buffer_size)
+    : _buffer_size(buffer_size), _buffer(CircularBuffer<_chunk_size>(buffer_size)), _finished(false)
 {
 }
 
 void CopyService::copy(const std::string& source, const std::string& destination)
 {
-    if (rewrite(destination))
+    if (true)
     {
         std::thread reader(&CopyService::read, this, std::cref(source));
         std::thread writer(&CopyService::write, this, std::cref(destination));
@@ -29,48 +26,56 @@ void CopyService::copy(const std::string& source, const std::string& destination
 void CopyService::read(const std::string& source)
 {
     std::ifstream file(source, std::ios::binary);
+    std::size_t chars_to_write = 0;
+    std::array<char, _chunk_size> item;
 
     while (true)
     {
-        std::unique_lock<std::mutex> lock(mtx);
-        cv.wait(lock, [this]
-                { return !ready; });
-
-        file.read(buffer.get(), buffer_size);
+        file.read(item.begin(), _chunk_size);
         chars_to_write = file.gcount();
-
-        ready = true;
-        cv.notify_one();
-
         if (chars_to_write == 0)
         {
             break;
         }
+
+        std::unique_lock<std::mutex> lock(_mtx);
+        _cv.wait(lock, [this]
+                 { return !_buffer.is_full(); });
+
+        _buffer.enqueue(item);
+        _cv.notify_one();
     }
+
+    _finished = true;
+    _cv.notify_one();
 }
 
 void CopyService::write(const std::string& destination)
 {
     std::ofstream file(destination, std::ios::binary);
+    std::array<char, _chunk_size> item;
 
     while (true)
     {
-        std::unique_lock<std::mutex> lock(mtx);
-        cv.wait(lock, [this]
-                { return ready; });
+        {
+            std::unique_lock<std::mutex> lock(_mtx);
+            _cv.wait(lock, [this]
+                     { return !_buffer.is_empty() || _finished; });
 
-        file.write(buffer.get(), chars_to_write);
+            item = _buffer.dequeue();
+            _cv.notify_one();
+        }
 
-        ready = false;
-        cv.notify_one();
+        file.write(item.begin(), _chunk_size);
 
-        if (chars_to_write == 0)
+        if (_finished && _buffer.is_empty())
         {
             break;
         }
     }
 }
 
+// TODO: move to another place
 bool CopyService::rewrite(const std::string& destination)
 {
     bool result;

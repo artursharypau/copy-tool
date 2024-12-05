@@ -27,7 +27,7 @@ private:
         {
             if (arg.find(tokens[i]) != std::string::npos)
             {
-                const std::size_t delimiter_pos = arg.find('=');
+                const std::size_t delimiter_pos = arg.find(delimiter);
 
                 output = arg.substr(delimiter_pos + 1);
 

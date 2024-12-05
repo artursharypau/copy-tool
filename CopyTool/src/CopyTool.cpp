@@ -13,7 +13,7 @@ int main(int argc, char* argv[])
     }
 
     CmdArgsParser parser(argc, argv);
-    CopyService copy_service;
+    CopyService copy_service(5);
     copy_service.copy(parser.get_source(), parser.get_destination());
 
     return 0;

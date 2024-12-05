@@ -1,14 +1,16 @@
 ﻿#pragma once
 
 #include <condition_variable>
+#include <cstddef>
 #include <mutex>
 #include <string>
+
+#include "CircularBuffer.cpp"
 
 class CopyService
 {
 public:
-    CopyService();
-    explicit CopyService(size_t bf_size);
+    explicit CopyService(size_t buffer_size);
     CopyService(const CopyService&) = delete;
     CopyService(CopyService&&) = delete;
 
@@ -18,13 +20,14 @@ public:
     void copy(const std::string& source, const std::string& destination);
 
 private:
-    size_t buffer_size;
-    std::unique_ptr<char[]> buffer;
-    std::streamsize chars_to_write;
+    constexpr static const std::size_t _chunk_size = 9;
 
-    bool ready;
-    std::mutex mtx;
-    std::condition_variable cv;
+    std::size_t _buffer_size;
+    CircularBuffer<_chunk_size> _buffer;
+
+    bool _finished;
+    std::mutex _mtx;
+    std::condition_variable _cv;
 
     void read(const std::string& source);
     void write(const std::string& destination);
