@@ -20,11 +20,9 @@ public:
     void copy(const std::string& source, const std::string& destination);
 
 private:
-    constexpr static const std::size_t BufferItemLength = 3;
+    constexpr static const std::size_t BufferItemLength = 1;
 
-    std::size_t _buffer_size;
     CircularBuffer<BufferItemLength> _buffer;
-
     bool _finished;
     std::mutex _mtx;
     std::condition_variable _cv;
