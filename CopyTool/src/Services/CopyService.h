@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <condition_variable>
 #include <cstddef>
@@ -20,10 +20,10 @@ public:
     void copy(const std::string& source, const std::string& destination);
 
 private:
-    constexpr static const std::size_t _chunk_size = 9;
+    constexpr static const std::size_t BufferItemLength = 3;
 
     std::size_t _buffer_size;
-    CircularBuffer<_chunk_size> _buffer;
+    CircularBuffer<BufferItemLength> _buffer;
 
     bool _finished;
     std::mutex _mtx;

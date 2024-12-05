@@ -2,7 +2,7 @@
 #include <cstddef>
 #include <vector>
 
-template <std::size_t ChunkSize>
+template <std::size_t ItemLength>
 class CircularBuffer
 {
 public:
@@ -11,7 +11,7 @@ public:
         _buffer.resize(capacity);
     }
 
-    void enqueue(std::array<char, ChunkSize> item)
+    void enqueue(std::array<char, ItemLength> item)
     {
         _buffer[_writeIndex] = item;
         _writeIndex = (_writeIndex + 1) % _capacity;
@@ -26,10 +26,11 @@ public:
         }
     }
 
-    std::array<char, ChunkSize> dequeue()
+    std::array<char, ItemLength> dequeue()
     {
-        std::array<char, ChunkSize> item = _buffer[_readIndex];
+        std::array<char, ItemLength> item = _buffer[_readIndex];
         _readIndex = (_readIndex + 1) % _capacity;
+
         --_size;
 
         return item;
@@ -50,5 +51,5 @@ private:
     std::size_t _size;
     std::size_t _writeIndex;
     std::size_t _readIndex;
-    std::vector<std::array<char, ChunkSize>> _buffer;
+    std::vector<std::array<char, ItemLength>> _buffer;
 };

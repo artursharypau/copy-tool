@@ -7,7 +7,7 @@
 #include <thread>
 
 CopyService::CopyService(size_t buffer_size)
-    : _buffer_size(buffer_size), _buffer(CircularBuffer<_chunk_size>(buffer_size)), _finished(false)
+    : _buffer_size(buffer_size), _buffer(CircularBuffer<BufferItemLength>(buffer_size)), _finished(false)
 {
 }
 
@@ -27,12 +27,14 @@ void CopyService::read(const std::string& source)
 {
     std::ifstream file(source, std::ios::binary);
     std::size_t chars_to_write = 0;
-    std::array<char, _chunk_size> item;
 
     while (true)
     {
-        file.read(item.begin(), _chunk_size);
+        std::array<char, BufferItemLength> item;
+
+        file.read(item.begin(), BufferItemLength);
         chars_to_write = file.gcount();
+
         if (chars_to_write == 0)
         {
             break;
@@ -53,10 +55,11 @@ void CopyService::read(const std::string& source)
 void CopyService::write(const std::string& destination)
 {
     std::ofstream file(destination, std::ios::binary);
-    std::array<char, _chunk_size> item;
 
     while (true)
     {
+        std::array<char, BufferItemLength> item;
+
         {
             std::unique_lock<std::mutex> lock(_mtx);
             _cv.wait(lock, [this]
@@ -66,7 +69,7 @@ void CopyService::write(const std::string& destination)
             _cv.notify_one();
         }
 
-        file.write(item.begin(), _chunk_size);
+        file.write(item.begin(), BufferItemLength);
 
         if (_finished && _buffer.is_empty())
         {
