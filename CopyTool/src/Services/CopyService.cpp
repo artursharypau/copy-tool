@@ -1,13 +1,13 @@
 ﻿#include "CopyService.h"
 
-#include <array>
 #include <cstddef>
 #include <fstream>
 #include <iostream>
 #include <thread>
+#include <vector>
 
-CopyService::CopyService(size_t buffer_size)
-    : _buffer(CircularBuffer<BufferItemLength>(buffer_size)), _finished(false)
+CopyService::CopyService(std::size_t buffer_size, std::size_t buffer_item_size)
+    : _buffer_item_size(buffer_item_size), _buffer(CircularBuffer(buffer_size)), _finished(false)
 {
 }
 
@@ -29,8 +29,8 @@ void CopyService::read(const std::string& source)
 
     while (true)
     {
-        std::array<char, BufferItemLength> item;
-        file.read(item.begin(), BufferItemLength);
+        std::vector<char> item(_buffer_item_size);
+        file.read(&item[0], _buffer_item_size);
 
         if (file.gcount() == 0)
         {
@@ -59,7 +59,7 @@ void CopyService::write(const std::string& destination)
 
     while (true)
     {
-        std::array<char, BufferItemLength> item;
+        std::vector<char> item;
 
         {
             std::unique_lock<std::mutex> lock(_mtx);
@@ -76,7 +76,7 @@ void CopyService::write(const std::string& destination)
 
         _cv.notify_one();
 
-        file.write(item.begin(), BufferItemLength);
+        file.write(&item[0], _buffer_item_size);
     }
 }
 

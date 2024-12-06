@@ -5,12 +5,12 @@
 #include <mutex>
 #include <string>
 
-#include "CircularBuffer.cpp"
+#include "CircularBuffer.h"
 
 class CopyService
 {
 public:
-    explicit CopyService(size_t buffer_size);
+    CopyService(std::size_t buffer_size, std::size_t buffer_item_size);
     CopyService(const CopyService&) = delete;
     CopyService(CopyService&&) = delete;
 
@@ -20,9 +20,9 @@ public:
     void copy(const std::string& source, const std::string& destination);
 
 private:
-    constexpr static const std::size_t BufferItemLength = 1;
+    const std::size_t _buffer_item_size;
+    CircularBuffer _buffer;
 
-    CircularBuffer<BufferItemLength> _buffer;
     bool _finished;
     std::mutex _mtx;
     std::condition_variable _cv;
