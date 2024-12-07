@@ -9,7 +9,7 @@ CircularBuffer::CircularBuffer(std::size_t capacity)
       _size(0),
       _write_index(0),
       _read_index(0),
-      _buffer(std::vector<std::vector<char>>(capacity))
+      _buffer(std::vector<std::pair<std::streamsize, std::vector<char>>>(capacity))
 {
 }
 
@@ -28,7 +28,7 @@ std::size_t CircularBuffer::get_size() const
     return _size;
 }
 
-void CircularBuffer::push(std::vector<char> item)
+void CircularBuffer::push(std::pair<std::streamsize, std::vector<char>> item)
 {
     if (is_full())
     {
@@ -43,14 +43,14 @@ void CircularBuffer::push(std::vector<char> item)
     _write_index = (_write_index + 1) % _capacity;
 }
 
-std::vector<char> CircularBuffer::pop()
+std::pair<std::streamsize, std::vector<char>> CircularBuffer::pop()
 {
     if (is_empty())
     {
         throw std::out_of_range("buffer is empty");
     }
 
-    std::vector<char> item = std::move(_buffer[_read_index]);
+    std::pair<std::streamsize, std::vector<char>> item = std::move(_buffer[_read_index]);
     _read_index = (_read_index + 1) % _capacity;
     --_size;
 

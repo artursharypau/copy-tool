@@ -23,13 +23,10 @@ private:
     const std::size_t _buffer_item_size;
     CircularBuffer _buffer;
 
-    std::size_t _last_iteration_streamsize;
     bool _finished;
-
     std::mutex _mtx;
     std::condition_variable _cv;
 
     void read(const std::string& source);
     void write(const std::string& destination);
-    std::size_t get_streamsize_to_write() const;
 };
