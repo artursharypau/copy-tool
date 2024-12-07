@@ -26,7 +26,7 @@ int main(int argc, char* argv[])
 
     if (rewrite(parser.get_destination()))
     {
-        CopyService copy_service(10, 15);
+        CopyService copy_service(100, 1048576);
         copy_service.copy(parser.get_source(), parser.get_destination());
     }
 
