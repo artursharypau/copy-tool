@@ -29,5 +29,4 @@ private:
 
     void read(const std::string& source);
     void write(const std::string& destination);
-    bool rewrite(const std::string& destination);
 };
