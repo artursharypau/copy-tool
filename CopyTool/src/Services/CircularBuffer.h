@@ -9,7 +9,6 @@ public:
 
     bool is_empty() const;
     bool is_full() const;
-    std::size_t get_size() const;
     void push(std::pair<std::streamsize, std::vector<char>> item);
     std::pair<std::streamsize, std::vector<char>> pop();
 

@@ -23,11 +23,6 @@ bool CircularBuffer::is_full() const
     return _size == _capacity;
 }
 
-std::size_t CircularBuffer::get_size() const
-{
-    return _size;
-}
-
 void CircularBuffer::push(std::pair<std::streamsize, std::vector<char>> item)
 {
     if (is_full())
