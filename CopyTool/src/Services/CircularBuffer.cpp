@@ -1,6 +1,7 @@
 #include "CircularBuffer.h"
 
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 CircularBuffer::CircularBuffer(std::size_t capacity)
@@ -24,19 +25,17 @@ bool CircularBuffer::is_full() const
 
 void CircularBuffer::push(std::vector<char> item)
 {
+    if (is_full())
     {
-        if (is_full())
-        {
-            _readIndex = (_readIndex + 1) % _capacity;
-        }
-        else
-        {
-            ++_size;
-        }
-
-        _buffer[_writeIndex] = item;
-        _writeIndex = (_writeIndex + 1) % _capacity;
+        _readIndex = (_readIndex + 1) % _capacity;
     }
+    else
+    {
+        ++_size;
+    }
+
+    _buffer[_writeIndex] = std::move(item);
+    _writeIndex = (_writeIndex + 1) % _capacity;
 }
 
 std::vector<char> CircularBuffer::pop()
@@ -46,7 +45,7 @@ std::vector<char> CircularBuffer::pop()
         throw std::out_of_range("buffer is empty");
     }
 
-    std::vector<char> item = _buffer[_readIndex];
+    std::vector<char> item = std::move(_buffer[_readIndex]);
     _readIndex = (_readIndex + 1) % _capacity;
     --_size;
 

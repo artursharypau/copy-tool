@@ -4,6 +4,7 @@
 #include <fstream>
 #include <iostream>
 #include <thread>
+#include <utility>
 #include <vector>
 
 CopyService::CopyService(std::size_t buffer_size, std::size_t buffer_item_size)
@@ -42,7 +43,7 @@ void CopyService::read(const std::string& source)
             _cv.wait(lock, [this]
                      { return !_buffer.is_full(); });
 
-            _buffer.push(item);
+            _buffer.push(std::move(item));
         }
 
         _cv.notify_one();
@@ -76,7 +77,7 @@ void CopyService::write(const std::string& destination)
 
         _cv.notify_one();
 
-        file.write(&item[0], _buffer_item_size);
+        file.write(&item[0], item.size());
     }
 }
 
