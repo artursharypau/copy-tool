@@ -1,3 +1,6 @@
+#ifndef CMD_ARG_PARSER_H
+#define CMD_ARG_PARSER_H
+
 #include <array>
 #include <string>
 
@@ -38,3 +41,5 @@ private:
         return output;
     }
 };
+
+#endif

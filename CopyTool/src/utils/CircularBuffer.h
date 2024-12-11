@@ -1,3 +1,6 @@
+#ifndef CIRCULAR_BUFFER_H
+#define CIRCULAR_BUFFER_H
+
 #include <ios>
 #include <vector>
 
@@ -18,3 +21,5 @@ private:
     std::size_t _read_index;
     std::vector<std::pair<std::streamsize, std::vector<char>>> _buffer;
 };
+
+#endif

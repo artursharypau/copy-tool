@@ -1,4 +1,5 @@
-#pragma once
+#ifndef COPY_SERVICE_H
+#define COPY_SERVICE_H
 
 #include <condition_variable>
 #include <mutex>
@@ -29,3 +30,5 @@ private:
     void read(const std::string& source);
     void write(const std::string& destination);
 };
+
+#endif
