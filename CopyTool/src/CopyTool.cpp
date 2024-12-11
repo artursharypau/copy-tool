@@ -37,7 +37,7 @@ bool rewrite(const std::string& destination)
 {
     bool result;
 
-    if (std::filesystem::exists(destination) && std::filesystem::is_empty(destination))
+    if (std::filesystem::exists(destination) && !std::filesystem::is_empty(destination))
     {
         std::cout << "there is already data in the file: "
                   << destination << ", do you want to rewrite it? [Y/N]"
