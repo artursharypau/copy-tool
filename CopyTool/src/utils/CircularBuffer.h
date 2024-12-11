@@ -9,10 +9,18 @@ class CircularBuffer
 public:
     explicit CircularBuffer(std::size_t capacity);
 
-    bool is_empty() const;
-    bool is_full() const;
     void push(std::pair<std::streamsize, std::vector<char>> item);
     std::pair<std::streamsize, std::vector<char>> pop();
+
+    bool is_empty() const
+    {
+        return _size == 0;
+    }
+
+    bool is_full() const
+    {
+        return _size == _capacity;
+    }
 
 private:
     std::size_t _capacity;

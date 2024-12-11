@@ -9,16 +9,6 @@ CircularBuffer::CircularBuffer(std::size_t capacity)
 {
 }
 
-bool CircularBuffer::is_empty() const
-{
-    return _size == 0;
-}
-
-bool CircularBuffer::is_full() const
-{
-    return _size == _capacity;
-}
-
 void CircularBuffer::push(std::pair<std::streamsize, std::vector<char>> item)
 {
     if (is_full())
