@@ -1,9 +1,5 @@
 #include "CircularBuffer.h"
 
-#include <stdexcept>
-#include <utility>
-#include <vector>
-
 CircularBuffer::CircularBuffer(std::size_t capacity)
     : _capacity(capacity),
       _size(0),

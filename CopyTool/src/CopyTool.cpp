@@ -1,8 +1,8 @@
 #include <filesystem>
 #include <iostream>
 
-#include "Services/CmdArgsParser.h"
-#include "Services/CopyService.h"
+#include "services/CopyService.h"
+#include "utils/CmdArgsParser.h"
 
 bool rewrite(const std::string& destination);
 

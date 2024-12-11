@@ -1,11 +1,7 @@
 ﻿#include "CopyService.h"
 
 #include <fstream>
-#include <ios>
-#include <iostream>
 #include <thread>
-#include <utility>
-#include <vector>
 
 CopyService::CopyService(std::size_t buffer_size, std::size_t buffer_item_size)
     : _buffer_item_size(buffer_item_size), _buffer(CircularBuffer(buffer_size)), _finished(false)
