@@ -3,7 +3,6 @@
 #include <string>
 
 #include "../../src/utils/CmdArgsParser.h"
-#include "gtest/gtest.h"
 
 TEST(CmdArgsParserTest, EmptyArgs)
 {
