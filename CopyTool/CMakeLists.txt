@@ -7,7 +7,5 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 enable_testing()
 
-file(GLOB_RECURSE COPY_TOOl_SRC "src/*.cpp")
-add_executable(CopyTool ${COPY_TOOl_SRC})
-
 add_subdirectory(test)
+add_subdirectory(src)

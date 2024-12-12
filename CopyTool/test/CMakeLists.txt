@@ -13,6 +13,4 @@ target_link_libraries(GTest::GTest INTERFACE gtest_main)
 file(GLOB_RECURSE COPY_TOOl_TEST "*.cpp")
 add_executable(CopyToolTest ${COPY_TOOl_TEST})
 
-target_link_libraries(CopyToolTest PRIVATE GTest::GTest)
-
-# add_test(multiply_gtest CopyToolTest)
+target_link_libraries(CopyToolTest PRIVATE GTest::GTest CopyToolLib)
