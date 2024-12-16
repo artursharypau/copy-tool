@@ -6,13 +6,19 @@
 
 bool rewrite(const std::string& destination);
 
+void do_work(CmdArgsParser& parser)
+{
+    CopyService copy_service(100, 1048576);
+    copy_service.copy(parser.get_source(), parser.get_destination());
+}
+
 int main(int argc, char* argv[])
 {
     if (argc < 3)
     {
         std::cerr << "invalid args count";
 
-        return 1;
+        return 0;
     }
 
     CmdArgsParser parser(argc, argv);
@@ -21,14 +27,20 @@ int main(int argc, char* argv[])
     {
         std::cerr << "file " << parser.get_source() << " does not exist";
 
-        return 1;
+        return 0;
     }
 
-    if (rewrite(parser.get_destination()))
+    std::chrono::time_point start = std::chrono::high_resolution_clock::now();
+
+    for (int i = 0; i < 30; ++i)
     {
-        CopyService copy_service(100, 1048576);
-        copy_service.copy(parser.get_source(), parser.get_destination());
+        do_work(parser);
     }
+
+    std::chrono::time_point end = std::chrono::high_resolution_clock::now();
+    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+
+    std::cout << "duration: " << duration.count() / 30 << '\n';
 
     return 0;
 }

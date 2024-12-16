@@ -10,7 +10,7 @@
 class CopyService
 {
 public:
-    CopyService(std::size_t buffer_size, std::size_t buffer_item_size);
+    CopyService(std::size_t pool_capacity, std::size_t buffer_capacity);
     CopyService(const CopyService&) = delete;
     CopyService(CopyService&&) = delete;
 
@@ -20,8 +20,7 @@ public:
     void copy(const std::string& source, const std::string& destination);
 
 private:
-    const std::size_t _buffer_item_size;
-    CircularBuffer _buffer;
+    CircularBuffer _circular_buffer;
 
     bool _finished;
     std::mutex _mtx;
