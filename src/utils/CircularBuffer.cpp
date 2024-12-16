@@ -1,12 +1,13 @@
 #include "CircularBuffer.h"
 
-CircularBuffer::CircularBuffer(std::size_t pool_capacity, std::size_t buffer_capacity)
+#include <stdexcept>
+
+CircularBuffer::CircularBuffer(std::size_t pool_capacity, Buffer init_buffer)
     : _pool_capacity(pool_capacity),
       _pool_size(0),
-      _buffer_capacity(buffer_capacity),
       _write_index(0),
       _read_index(0),
-      _pool(std::vector<buffer_t>(pool_capacity, std::make_pair(0, std::vector<char>(_buffer_capacity))))
+      _pool(std::vector<Buffer>(pool_capacity, init_buffer))
 {
 }
 

@@ -1,26 +1,24 @@
 #ifndef CIRCULAR_BUFFER_H
 #define CIRCULAR_BUFFER_H
 
-#include <cstddef>
-#include <ios>
 #include <vector>
+
+#include "../models/Buffer.h"
 
 class CircularBuffer
 {
 public:
-    typedef std::pair<std::streamsize, std::vector<char>> buffer_t;
-
-    CircularBuffer(std::size_t pool_capacity, std::size_t buffer_capacity);
+    CircularBuffer(std::size_t pool_capacity, Buffer init_buffer);
 
     void pop_front();
     void commit();
 
-    buffer_t& front()
+    Buffer& front()
     {
         return _pool[_read_index];
     }
 
-    buffer_t& back()
+    Buffer& acquire()
     {
         return _pool[_write_index];
     }
@@ -35,18 +33,12 @@ public:
         return _pool_size == _pool_capacity;
     }
 
-    std::size_t get_buffer_capacity() const
-    {
-        return _buffer_capacity;
-    }
-
 private:
     std::size_t _pool_capacity;
     std::size_t _pool_size;
-    std::size_t _buffer_capacity;
     std::size_t _write_index;
     std::size_t _read_index;
-    std::vector<buffer_t> _pool;
+    std::vector<Buffer> _pool;
 };
 
 #endif

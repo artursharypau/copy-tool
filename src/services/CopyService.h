@@ -10,12 +10,7 @@
 class CopyService
 {
 public:
-    CopyService(std::size_t pool_capacity, std::size_t buffer_capacity);
-    CopyService(const CopyService&) = delete;
-    CopyService(CopyService&&) = delete;
-
-    CopyService& operator=(const CopyService&) = delete;
-    CopyService& operator=(CopyService&&) = delete;
+    CopyService(std::size_t pool_capacity, Buffer init_buffer);
 
     void copy(const std::string& source, const std::string& destination);
 

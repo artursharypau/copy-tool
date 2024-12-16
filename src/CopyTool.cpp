@@ -1,6 +1,7 @@
 #include <filesystem>
 #include <iostream>
 
+#include "models/Buffer.h"
 #include "services/CopyService.h"
 #include "utils/CmdArgsParser.h"
 
@@ -8,7 +9,7 @@ bool rewrite(const std::string& destination);
 
 void do_work(CmdArgsParser& parser)
 {
-    CopyService copy_service(100, 1048576);
+    CopyService copy_service(100, Buffer(1048576));
     copy_service.copy(parser.get_source(), parser.get_destination());
 }
 
@@ -16,7 +17,7 @@ int main(int argc, char* argv[])
 {
     if (argc < 3)
     {
-        std::cerr << "invalid args count";
+        std::cout << "invalid args count";
 
         return 0;
     }
@@ -25,7 +26,7 @@ int main(int argc, char* argv[])
 
     if (!std::filesystem::exists(parser.get_source()))
     {
-        std::cerr << "file " << parser.get_source() << " does not exist";
+        std::cout << "file " << parser.get_source() << " does not exist";
 
         return 0;
     }

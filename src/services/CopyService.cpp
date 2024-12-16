@@ -3,8 +3,8 @@
 #include <fstream>
 #include <thread>
 
-CopyService::CopyService(std::size_t pool_capacity, std::size_t buffer_capacity)
-    : _circular_buffer(CircularBuffer(pool_capacity, buffer_capacity)), _finished(false)
+CopyService::CopyService(std::size_t pool_capacity, Buffer init_buffer)
+    : _circular_buffer(CircularBuffer(pool_capacity, init_buffer)), _finished(false)
 {
 }
 
@@ -31,11 +31,11 @@ void CopyService::read(const std::string& source)
         }
 
         // get and apply changes
-        CircularBuffer::buffer_t& buffer = _circular_buffer.back();
-        file.read(buffer.second.data(), _circular_buffer.get_buffer_capacity());
-        buffer.first = file.gcount();
+        Buffer& buffer = _circular_buffer.acquire();
+        file.read(buffer.content.data(), buffer.capacity);
+        buffer.size = file.gcount();
 
-        if (buffer.first == 0)
+        if (buffer.size == 0)
         {
             break;
         }
@@ -67,19 +67,19 @@ void CopyService::write(const std::string& destination)
             std::unique_lock<std::mutex> lock(_mtx);
             _cv.wait(lock, [this]
                      { return !_circular_buffer.is_empty() || _finished; });
-        }
-
-        CircularBuffer::buffer_t& buffer = _circular_buffer.front();
-        file.write(buffer.second.data(), buffer.first);
-
-        {
-            std::unique_lock<std::mutex> lock(_mtx);
-            _circular_buffer.pop_front();
 
             if (_finished && _circular_buffer.is_empty())
             {
                 break;
             }
+        }
+
+        Buffer& buffer = _circular_buffer.front();
+        file.write(buffer.content.data(), buffer.size);
+
+        {
+            std::unique_lock<std::mutex> lock(_mtx);
+            _circular_buffer.pop_front();
         }
 
         _cv.notify_one();
