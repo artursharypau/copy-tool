@@ -22,8 +22,8 @@ private:
     std::mutex _mtx;
     std::condition_variable _cv;
 
-    void read(const std::string& source);
-    void write(const std::string& destination);
+    void produce(const std::string& source);
+    void consume(const std::string& destination);
 
     inline void wait_for_capacity();
     inline void wait_for_filling();

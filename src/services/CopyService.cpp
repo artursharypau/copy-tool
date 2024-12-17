@@ -10,14 +10,14 @@ CopyService::CopyService(std::size_t pool_capacity, std::size_t buffer_capacity)
 
 void CopyService::copy(const std::string& source, const std::string& destination)
 {
-    std::thread reader(&CopyService::read, this, std::cref(source));
-    std::thread writer(&CopyService::write, this, std::cref(destination));
+    std::thread producer(&CopyService::produce, this, std::cref(source));
+    std::thread consumer(&CopyService::consume, this, std::cref(destination));
 
-    reader.join();
-    writer.join();
+    producer.join();
+    consumer.join();
 }
 
-void CopyService::read(const std::string& source)
+void CopyService::produce(const std::string& source)
 {
     std::ifstream file(source, std::ios::binary);
 
@@ -25,7 +25,7 @@ void CopyService::read(const std::string& source)
     {
         wait_for_capacity();
 
-        Buffer& buffer = _buffer_pool.acquire();
+        Buffer& buffer = _buffer_pool.acquire_for_produce();
         file.read(buffer.content.data(), buffer.capacity);
         buffer.size = file.gcount();
 
@@ -36,7 +36,7 @@ void CopyService::read(const std::string& source)
 
         {
             std::unique_lock<std::mutex> lock(_mtx);
-            _buffer_pool.move_next();
+            _buffer_pool.release_after_produce();
         }
 
         _cv.notify_one();
@@ -46,7 +46,7 @@ void CopyService::read(const std::string& source)
     _cv.notify_one();
 }
 
-void CopyService::write(const std::string& destination)
+void CopyService::consume(const std::string& destination)
 {
     std::ofstream file(destination, std::ios::binary);
 
@@ -59,12 +59,12 @@ void CopyService::write(const std::string& destination)
             break;
         }
 
-        Buffer& buffer = _buffer_pool.front();
+        Buffer& buffer = _buffer_pool.acquire_for_consume();
         file.write(buffer.content.data(), buffer.size);
 
         {
             std::unique_lock<std::mutex> lock(_mtx);
-            _buffer_pool.pop_front();
+            _buffer_pool.release_after_consume();
         }
 
         _cv.notify_one();

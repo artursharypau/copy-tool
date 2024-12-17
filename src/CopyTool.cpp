@@ -24,11 +24,8 @@ int main(int argc, char* argv[])
         return 0;
     }
 
-    if (rewrite(parser.get_destination()))
-    {
-        CopyService copy_service(100, 1048576);
-        copy_service.copy(parser.get_source(), parser.get_destination());
-    }
+    CopyService copy_service(32, 1024 * 1024);
+    copy_service.copy(parser.get_source(), parser.get_destination());
 
     return 0;
 }

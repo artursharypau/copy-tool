@@ -11,7 +11,7 @@ CircularBufferPool::CircularBufferPool(std::size_t pool_capacity, std::size_t bu
 {
 }
 
-void CircularBufferPool::pop_front()
+void CircularBufferPool::release_after_consume()
 {
     if (is_empty())
     {
@@ -22,7 +22,7 @@ void CircularBufferPool::pop_front()
     --_pool_size;
 }
 
-void CircularBufferPool::move_next()
+void CircularBufferPool::release_after_produce()
 {
     if (is_full())
     {

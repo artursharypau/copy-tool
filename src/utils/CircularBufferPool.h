@@ -10,17 +10,17 @@ class CircularBufferPool
 public:
     CircularBufferPool(std::size_t pool_capacity, std::size_t buffer_capacity);
 
-    void pop_front();
-    void move_next();
+    void release_after_produce();
+    void release_after_consume();
 
-    Buffer& front()
-    {
-        return _pool[_read_index];
-    }
-
-    Buffer& acquire()
+    Buffer& acquire_for_produce()
     {
         return _pool[_write_index];
+    }
+
+    Buffer& acquire_for_consume()
+    {
+        return _pool[_read_index];
     }
 
     bool is_empty() const
