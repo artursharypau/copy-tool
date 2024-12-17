@@ -4,7 +4,7 @@
 #include <thread>
 
 CopyService::CopyService(std::size_t pool_capacity, Buffer init_buffer)
-    : _circular_buffer(CircularBuffer(pool_capacity, init_buffer)), _finished(false)
+    : _buffer_pool(CircularBufferPool(pool_capacity, init_buffer)), _finished(false)
 {
 }
 
@@ -23,15 +23,9 @@ void CopyService::read(const std::string& source)
 
     while (true)
     {
-        {
-            // wait if buffer is full
-            std::unique_lock<std::mutex> lock(_mtx);
-            _cv.wait(lock, [this]
-                     { return !_circular_buffer.is_full(); });
-        }
+        wait_for_capacity();
 
-        // get and apply changes
-        Buffer& buffer = _circular_buffer.acquire();
+        Buffer& buffer = _buffer_pool.acquire();
         file.read(buffer.content.data(), buffer.capacity);
         buffer.size = file.gcount();
 
@@ -41,19 +35,14 @@ void CopyService::read(const std::string& source)
         }
 
         {
-            // commit changes
             std::unique_lock<std::mutex> lock(_mtx);
-            _circular_buffer.commit();
+            _buffer_pool.move_next();
         }
 
         _cv.notify_one();
     }
 
-    {
-        std::unique_lock<std::mutex> lock(_mtx);
-        _finished = true;
-    }
-
+    _finished = true;
     _cv.notify_one();
 }
 
@@ -63,25 +52,35 @@ void CopyService::write(const std::string& destination)
 
     while (true)
     {
-        {
-            std::unique_lock<std::mutex> lock(_mtx);
-            _cv.wait(lock, [this]
-                     { return !_circular_buffer.is_empty() || _finished; });
+        wait_for_filling();
 
-            if (_finished && _circular_buffer.is_empty())
-            {
-                break;
-            }
+        if (_finished && _buffer_pool.is_empty())
+        {
+            break;
         }
 
-        Buffer& buffer = _circular_buffer.front();
+        Buffer& buffer = _buffer_pool.front();
         file.write(buffer.content.data(), buffer.size);
 
         {
             std::unique_lock<std::mutex> lock(_mtx);
-            _circular_buffer.pop_front();
+            _buffer_pool.pop_front();
         }
 
         _cv.notify_one();
     }
+}
+
+inline void CopyService::wait_for_capacity()
+{
+    std::unique_lock<std::mutex> lock(_mtx);
+    _cv.wait(lock, [this]
+             { return !_buffer_pool.is_full(); });
+}
+
+inline void CopyService::wait_for_filling()
+{
+    std::unique_lock<std::mutex> lock(_mtx);
+    _cv.wait(lock, [this]
+             { return !_buffer_pool.is_empty() || _finished; });
 }

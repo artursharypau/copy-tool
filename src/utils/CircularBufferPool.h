@@ -1,17 +1,17 @@
-#ifndef CIRCULAR_BUFFER_H
-#define CIRCULAR_BUFFER_H
+#ifndef CIRCULAR_BUFFER_POOL_H
+#define CIRCULAR_BUFFER_POOL_H
 
 #include <vector>
 
-#include "../models/Buffer.h"
+#include "Buffer.h"
 
-class CircularBuffer
+class CircularBufferPool
 {
 public:
-    CircularBuffer(std::size_t pool_capacity, Buffer init_buffer);
+    CircularBufferPool(std::size_t pool_capacity, Buffer init_buffer);
 
     void pop_front();
-    void commit();
+    void move_next();
 
     Buffer& front()
     {
