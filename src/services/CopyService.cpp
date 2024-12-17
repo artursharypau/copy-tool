@@ -3,8 +3,8 @@
 #include <fstream>
 #include <thread>
 
-CopyService::CopyService(std::size_t pool_capacity, Buffer init_buffer)
-    : _buffer_pool(CircularBufferPool(pool_capacity, init_buffer)), _finished(false)
+CopyService::CopyService(std::size_t pool_capacity, std::size_t buffer_capacity)
+    : _buffer_pool(CircularBufferPool(pool_capacity, buffer_capacity)), _finished(false)
 {
 }
 

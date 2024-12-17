@@ -24,7 +24,7 @@ TEST(CopyServiceTest, FileIsCopied)
     writer.flush();
 
     // do a copy
-    CopyService service(5, Buffer(15));
+    CopyService service(5, 15);
     service.copy(src_path, dest_path);
 
     // read the output file

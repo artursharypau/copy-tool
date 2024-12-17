@@ -2,12 +2,12 @@
 
 #include <stdexcept>
 
-CircularBufferPool::CircularBufferPool(std::size_t pool_capacity, Buffer init_buffer)
+CircularBufferPool::CircularBufferPool(std::size_t pool_capacity, std::size_t buffer_capacity)
     : _pool_capacity(pool_capacity),
       _pool_size(0),
       _write_index(0),
       _read_index(0),
-      _pool(std::vector<Buffer>(pool_capacity, init_buffer))
+      _pool(std::vector<Buffer>(pool_capacity, std::move(Buffer(buffer_capacity))))
 {
 }
 

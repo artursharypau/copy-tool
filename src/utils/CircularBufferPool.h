@@ -8,7 +8,7 @@
 class CircularBufferPool
 {
 public:
-    CircularBufferPool(std::size_t pool_capacity, Buffer init_buffer);
+    CircularBufferPool(std::size_t pool_capacity, std::size_t buffer_capacity);
 
     void pop_front();
     void move_next();

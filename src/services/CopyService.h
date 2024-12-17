@@ -6,13 +6,12 @@
 #include <mutex>
 #include <string>
 
-#include "../utils/Buffer.h"
 #include "../utils/CircularBufferPool.h"
 
 class CopyService
 {
 public:
-    CopyService(std::size_t pool_capacity, Buffer init_buffer);
+    CopyService(std::size_t pool_capacity, std::size_t buffer_capacity);
 
     void copy(const std::string& source, const std::string& destination);
 

@@ -2,7 +2,6 @@
 #include <iostream>
 
 #include "services/CopyService.h"
-#include "utils/Buffer.h"
 #include "utils/CmdArgsParser.h"
 
 bool rewrite(const std::string& destination);
@@ -27,7 +26,7 @@ int main(int argc, char* argv[])
 
     if (rewrite(parser.get_destination()))
     {
-        CopyService copy_service(100, Buffer(1048576));
+        CopyService copy_service(100, 1048576);
         copy_service.copy(parser.get_source(), parser.get_destination());
     }
 
