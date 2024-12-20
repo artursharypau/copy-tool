@@ -25,8 +25,8 @@ private:
     void produce(const std::string& source);
     void consume(const std::string& destination);
 
-    inline void wait_for_capacity();
-    inline void wait_for_filling();
+    void wait_for_capacity();
+    void wait_for_filling();
 };
 
 #endif

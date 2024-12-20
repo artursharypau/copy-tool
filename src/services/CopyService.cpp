@@ -71,14 +71,14 @@ void CopyService::consume(const std::string& destination)
     }
 }
 
-inline void CopyService::wait_for_capacity()
+void CopyService::wait_for_capacity()
 {
     std::unique_lock<std::mutex> lock(_mtx);
     _cv.wait(lock, [this]
              { return !_buffer_pool.is_full(); });
 }
 
-inline void CopyService::wait_for_filling()
+void CopyService::wait_for_filling()
 {
     std::unique_lock<std::mutex> lock(_mtx);
     _cv.wait(lock, [this]
