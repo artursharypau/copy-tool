@@ -42,7 +42,10 @@ void CopyService::produce(const std::string& source)
         _cv.notify_one();
     }
 
-    _finished = true;
+    {
+        std::unique_lock<std::mutex> lock(_mtx);
+        _finished = true;
+    }
     _cv.notify_one();
 }
 
@@ -54,9 +57,12 @@ void CopyService::consume(const std::string& destination)
     {
         wait_for_filling();
 
-        if (_finished && _buffer_pool.is_empty())
         {
-            break;
+            std::unique_lock<std::mutex> lock(_mtx);
+            if (_finished && _buffer_pool.is_empty())
+            {
+                break;
+            }
         }
 
         Buffer& buffer = _buffer_pool.acquire_for_consume();
