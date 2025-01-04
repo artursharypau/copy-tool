@@ -1,6 +1,5 @@
 ﻿#include "CopyService.h"
 
-#include <fstream>
 #include <thread>
 
 CopyService::CopyService(std::size_t pool_capacity, std::size_t buffer_capacity)
@@ -8,26 +7,24 @@ CopyService::CopyService(std::size_t pool_capacity, std::size_t buffer_capacity)
 {
 }
 
-void CopyService::copy(const std::string& source, const std::string& destination)
+void CopyService::copy(std::basic_istream<char>& source, std::basic_ostream<char>& destination)
 {
-    std::thread producer(&CopyService::produce, this, std::cref(source));
-    std::thread consumer(&CopyService::consume, this, std::cref(destination));
+    std::thread producer(&CopyService::produce, this, std::ref(source));
+    std::thread consumer(&CopyService::consume, this, std::ref(destination));
 
     producer.join();
     consumer.join();
 }
 
-void CopyService::produce(const std::string& source)
+void CopyService::produce(std::basic_istream<char>& source)
 {
-    std::ifstream file(source, std::ios::binary);
-
     while (true)
     {
         wait_for_capacity();
 
         Buffer& buffer = _buffer_pool.acquire_for_produce();
-        file.read(buffer.content.data(), buffer.capacity);
-        buffer.size = file.gcount();
+        source.read(buffer.content.data(), buffer.capacity);
+        buffer.size = source.gcount();
 
         if (buffer.size == 0)
         {
@@ -49,10 +46,8 @@ void CopyService::produce(const std::string& source)
     _cv.notify_one();
 }
 
-void CopyService::consume(const std::string& destination)
+void CopyService::consume(std::basic_ostream<char>& destination)
 {
-    std::ofstream file(destination, std::ios::binary);
-
     while (true)
     {
         wait_for_filling();
@@ -66,7 +61,7 @@ void CopyService::consume(const std::string& destination)
         }
 
         Buffer& buffer = _buffer_pool.acquire_for_consume();
-        file.write(buffer.content.data(), buffer.size);
+        destination.write(buffer.content.data(), buffer.size);
 
         {
             std::unique_lock<std::mutex> lock(_mtx);

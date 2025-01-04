@@ -1,4 +1,5 @@
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 
 #include "services/CopyService.h"
@@ -24,8 +25,11 @@ int main(int argc, char* argv[])
         return 0;
     }
 
+    std::ifstream source(parser.get_source(), std::ios::binary);
+    std::ofstream destination(parser.get_destination(), std::ios::binary);
+
     CopyService copy_service(32, 1024 * 1024);
-    copy_service.copy(parser.get_source(), parser.get_destination());
+    copy_service.copy(source, destination);
 
     return 0;
 }
