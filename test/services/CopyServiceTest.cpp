@@ -119,9 +119,7 @@ TEST(CopyServiceTest, DataIsCopiedUsingDelayedWrite)
 
 void init(const int count)
 {
-    std::string _input = generate_input_string(count);
-
-    std::string _output;
+    _input = generate_input_string(count);
     _output.resize(count);
 }
 
