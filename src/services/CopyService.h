@@ -6,7 +6,7 @@
 #include <mutex>
 #include <ostream>
 
-#include "../utils/CircularBufferPool.h"
+#include "../utils/BufferPool.h"
 
 class CopyService
 {
@@ -19,10 +19,10 @@ private:
     void produce(std::basic_istream<char>& source);
     void consume(std::basic_ostream<char>& destination);
 
-    void wait_for_capacity();
-    void wait_for_filling();
+    void wait_for_capacity(std::unique_lock<std::mutex>& lock);
+    void wait_for_filling(std::unique_lock<std::mutex>& lock);
 
-    CircularBufferPool _buffer_pool;
+    BufferPool _buffer_pool;
     std::mutex _mtx;
     std::condition_variable _cv;
     bool _finished;

@@ -1,8 +1,8 @@
-#include "CircularBufferPool.h"
+#include "BufferPool.h"
 
 #include <stdexcept>
 
-CircularBufferPool::CircularBufferPool(std::size_t pool_capacity, std::size_t buffer_capacity)
+BufferPool::BufferPool(std::size_t pool_capacity, std::size_t buffer_capacity)
     : _pool_capacity(pool_capacity),
       _pool_size(0),
       _write_index(0),
@@ -11,7 +11,7 @@ CircularBufferPool::CircularBufferPool(std::size_t pool_capacity, std::size_t bu
 {
 }
 
-void CircularBufferPool::release_after_produce()
+void BufferPool::release_after_produce()
 {
     if (is_full())
     {
@@ -19,10 +19,10 @@ void CircularBufferPool::release_after_produce()
     }
 
     _write_index = (_write_index + 1) % _pool_capacity;
-    _pool_size = std::min(_pool_size + 1, _pool_capacity);
+    ++_pool_size;
 }
 
-void CircularBufferPool::release_after_consume()
+void BufferPool::release_after_consume()
 {
     if (is_empty())
     {

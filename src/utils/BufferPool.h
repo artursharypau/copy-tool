@@ -1,14 +1,14 @@
-#ifndef CIRCULAR_BUFFER_POOL_H
-#define CIRCULAR_BUFFER_POOL_H
+#ifndef BUFFER_POOL_H
+#define BUFFER_POOL_H
 
 #include <vector>
 
 #include "Buffer.h"
 
-class CircularBufferPool
+class BufferPool
 {
 public:
-    CircularBufferPool(std::size_t pool_capacity, std::size_t buffer_capacity);
+    BufferPool(std::size_t pool_capacity, std::size_t buffer_capacity);
 
     void release_after_produce();
     void release_after_consume();

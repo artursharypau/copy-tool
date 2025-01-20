@@ -5,14 +5,34 @@
 
 struct Buffer
 {
-    std::size_t size;
-    const std::size_t capacity;
-    std::vector<char> content;
-
-    explicit Buffer(std::size_t buffer_capacity)
-        : size(0), capacity(buffer_capacity), content(capacity)
+    explicit Buffer(std::size_t capacity)
+        : _content(capacity), _size(0)
     {
     }
+
+    std::size_t get_size() const noexcept
+    {
+        return _size;
+    }
+
+    void set_size(std::size_t new_size) noexcept
+    {
+        _size = new_size;
+    }
+
+    std::size_t get_capacity() const noexcept
+    {
+        return _content.capacity();
+    }
+
+    char* get_data() noexcept
+    {
+        return _content.data();
+    }
+
+private:
+    std::vector<char> _content;
+    std::size_t _size;
 };
 
 #endif

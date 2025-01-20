@@ -10,7 +10,11 @@ FetchContent_MakeAvailable(googletest)
 add_library(GTest::GTest INTERFACE IMPORTED)
 target_link_libraries(GTest::GTest INTERFACE gtest_main)
 
-file(GLOB_RECURSE COPY_TOOl_TEST "*.cpp")
-add_executable(CopyToolTest ${COPY_TOOl_TEST})
+add_executable(
+    CopyToolTest
+    services/CopyServiceTest.cpp
+    utils/CircularBufferTest.cpp
+    utils/CmdArgsParserTest.cpp
+)
 
 target_link_libraries(CopyToolTest PRIVATE GTest::GTest CopyToolLib)

@@ -2,7 +2,7 @@
 
 #include <vector>
 
-#include "../../src/utils/CircularBufferPool.h"
+#include "../../src/utils/BufferPool.h"
 
 // TEST(CircularBufferTest, CommonCase)
 // {

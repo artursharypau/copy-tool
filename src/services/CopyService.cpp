@@ -3,7 +3,7 @@
 #include <thread>
 
 CopyService::CopyService(std::size_t pool_capacity, std::size_t buffer_capacity)
-    : _buffer_pool(CircularBufferPool(pool_capacity, buffer_capacity)), _finished(false)
+    : _buffer_pool(BufferPool(pool_capacity, buffer_capacity)), _finished(false)
 {
 }
 
@@ -20,13 +20,16 @@ void CopyService::produce(std::basic_istream<char>& source)
 {
     while (true)
     {
-        wait_for_capacity();
+        {
+            std::unique_lock<std::mutex> lock(_mtx);
+            wait_for_capacity(lock);
+        }
 
         Buffer& buffer = _buffer_pool.acquire_for_produce();
-        source.read(buffer.content.data(), buffer.capacity);
-        buffer.size = source.gcount();
+        source.read(buffer.get_data(), buffer.get_capacity());
+        buffer.set_size(source.gcount());
 
-        if (buffer.size == 0)
+        if (buffer.get_size() == 0)
         {
             break;
         }
@@ -50,10 +53,10 @@ void CopyService::consume(std::basic_ostream<char>& destination)
 {
     while (true)
     {
-        wait_for_filling();
-
         {
             std::unique_lock<std::mutex> lock(_mtx);
+            wait_for_filling(lock);
+
             if (_finished && _buffer_pool.is_empty())
             {
                 break;
@@ -61,7 +64,7 @@ void CopyService::consume(std::basic_ostream<char>& destination)
         }
 
         Buffer& buffer = _buffer_pool.acquire_for_consume();
-        destination.write(buffer.content.data(), buffer.size);
+        destination.write(buffer.get_data(), buffer.get_size());
 
         {
             std::unique_lock<std::mutex> lock(_mtx);
@@ -72,16 +75,14 @@ void CopyService::consume(std::basic_ostream<char>& destination)
     }
 }
 
-void CopyService::wait_for_capacity()
+void CopyService::wait_for_capacity(std::unique_lock<std::mutex>& lock)
 {
-    std::unique_lock<std::mutex> lock(_mtx);
     _cv.wait(lock, [this]
              { return !_buffer_pool.is_full(); });
 }
 
-void CopyService::wait_for_filling()
+void CopyService::wait_for_filling(std::unique_lock<std::mutex>& lock)
 {
-    std::unique_lock<std::mutex> lock(_mtx);
     _cv.wait(lock, [this]
              { return !_buffer_pool.is_empty() || _finished; });
 }
