@@ -12,8 +12,8 @@ target_link_libraries(GTest::GTest INTERFACE gtest_main)
 
 add_executable(
     CopyToolTest
+    TestRunner.cpp
     services/CopyServiceTest.cpp
-    utils/CircularBufferTest.cpp
     utils/CmdArgsParserTest.cpp
 )
 
