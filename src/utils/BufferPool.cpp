@@ -17,9 +17,12 @@ void BufferPool::release_after_produce()
     {
         _read_index = (_read_index + 1) % _pool_capacity;
     }
+    else
+    {
+        ++_pool_size;
+    }
 
     _write_index = (_write_index + 1) % _pool_capacity;
-    ++_pool_size;
 }
 
 void BufferPool::release_after_consume()
